@@ -6,9 +6,23 @@ Start a flow, click through it, pause the parts you don't want, finish, download
 
 ## Install
 
-1. Clone this repo.
-2. Open `chrome://extensions`, enable **Developer mode**.
-3. **Load unpacked** → select the repo folder.
+Not on the Chrome Web Store; load it unpacked. Works in Chrome, Edge, Brave and Arc (any Chromium, version 118+).
+
+1. Get the code:
+   ```bash
+   git clone https://github.com/YashKumarVerma/steps-tracer.git
+   ```
+   No git? On the GitHub page click **Code → Download ZIP** and unzip it.
+2. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
+3. Turn on **Developer mode** (toggle, top right).
+4. Click **Load unpacked** and select the `steps-tracer` folder (the one containing `manifest.json`).
+5. Pin it: click the puzzle-piece icon in the toolbar → pin **HAR Recorder**.
+
+Chrome will show a "debugger" permission on the card; that's what lets it read cookies and bodies.
+
+**Update:** `git pull` in the folder, then click the reload ↻ icon on the extension's card in `chrome://extensions`.
+
+**Uninstall:** **Remove** on the extension's card. Keep the folder in place while installed; deleting it breaks the extension.
 
 ## Use
 
