@@ -16,7 +16,7 @@ Not on the Chrome Web Store; load it unpacked. Works in Chrome, Edge, Brave and 
 2. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
 3. Turn on **Developer mode** (toggle, top right).
 4. Click **Load unpacked** and select the `steps-tracer` folder (the one containing `manifest.json`).
-5. Pin it: click the puzzle-piece icon in the toolbar → pin **HAR Recorder**.
+5. Pin it: click the puzzle-piece icon in the toolbar → pin **Observer**.
 
 Chrome will show a "debugger" permission on the card; that's what lets it read cookies and bodies.
 
@@ -30,7 +30,7 @@ Chrome will show a "debugger" permission on the card; that's what lets it read c
 | --- | --- |
 | **Start** | Attaches to the active tab and starts recording. Chrome shows a "started debugging this browser" bar; leave it open. |
 | **Pause / Resume** | While paused, new requests are ignored. Requests already in flight still complete. |
-| **Finish** | Stops, grabs cookies + storage, downloads `capture-<timestamp>.har`. |
+| **Finish** | Stops, grabs cookies + storage, downloads the HAR. Name it in the **File name** box (defaults to `<host>-<date>-<time>`; `.har` is added, existing files aren't overwritten). Enter also downloads. |
 | **Download** | After finishing, downloads the same capture again. |
 | **Reset** | Stops and discards everything (click twice to confirm). |
 
@@ -42,6 +42,7 @@ The toolbar badge shows `REC`, `||` (paused) or `!` (debugger detached: tab clos
 - `log._cookies`: every cookie in the browser profile (including HttpOnly), from `Network.getAllCookies`.
 - `log._storage`: `{ origin, localStorage, sessionStorage }` of the tab's page at finish time.
 - `entry._resourceType`, and `response._error` for failed requests.
+- Images, fonts, stylesheets and media are **not recorded**, to keep the file small. The popup shows how many were skipped and the approximate capture size so far.
 
 Opens in Chrome DevTools (Network → import), Charles, Fiddler, or any HAR viewer.
 

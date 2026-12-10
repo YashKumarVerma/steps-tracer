@@ -41,6 +41,10 @@
   .actions { display: flex; gap: 6px; }
   button { font: inherit; font-weight: 600; background: var(--btn); color: var(--btn-fg); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
   button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  section[hidden] { display: none; }
+  .file { display: flex; align-items: center; gap: 4px; }
+  input { width: 100%; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  input:focus-visible { outline: 2px solid var(--ok); outline-offset: 1px; }
   button.danger { color: var(--bad); }
   button:disabled { opacity: .5; cursor: default; }
   button:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
@@ -48,8 +52,12 @@
 </style>
 </head>
 <body>
-  <header><h1>HAR Recorder</h1><span id="pill" class="pill idle">Idle</span></header>
+  <header><h1>Observer</h1><span id="pill" class="pill idle">Idle</span></header>
   <section id="capture"></section>
+  <section id="save" hidden>
+    <h2>File name</h2>
+    <div class="file"><input id="name" type="text" aria-label="File name" spellcheck="false" autocomplete="off"></div>
+  </section>
   <footer>
     <span id="updated"></span>
     <div class="actions">

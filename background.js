@@ -2,7 +2,11 @@ import { toEntry } from './har.js';
 
 let tabId = null;
 let status = 'idle'; // idle | recording | paused | detached
-let recs = [], live = new Map(), reqX = {}, resX = {}, meta = {}, startedAt = null, lastTab = null;
+let recs = [], live = new Map(), reqX = {}, resX = {}, meta = {}, startedAt = null, lastTab = null, bytes = 0, skipped = 0;
+
+// Static assets bloat the HAR and never carry session data worth inspecting.
+const SKIP = new Set(['Image', 'Font', 'Stylesheet', 'Media']);
+const len = v => (typeof v === 'string' ? v.length : v ? JSON.stringify(v).length : 0);
 
 const cdp = (method, params) => chrome.debugger.sendCommand({ tabId }, method, params);
 
@@ -12,7 +16,7 @@ const STORAGE_JS = `(() => { try {
 
 async function fillPost(r) {
   if (!r.request.hasPostData || r.postData != null) return;
-  try { r.postData = (await cdp('Network.getRequestPostData', { requestId: r.id })).postData; } catch {}
+  try { r.postData = (await cdp('Network.getRequestPostData', { requestId: r.id })).postData; bytes += len(r.postData); } catch {}
 }
 
 chrome.debugger.onEvent.addListener(async (src, method, p) => {
@@ -26,18 +30,20 @@ chrome.debugger.onEvent.addListener(async (src, method, p) => {
   if (method === 'Network.requestWillBeSent') {
     if (r && p.redirectResponse) { r.response = p.redirectResponse; r.endTs = p.timestamp; }
     else if (status !== 'recording') return; // paused: ignore new requests, but let in-flight ones finish
+    else if (SKIP.has(p.type)) return void skipped++;
     r = { id, hop: r ? r.hop + 1 : 0, request: p.request, postData: p.request.postData, wallTime: p.wallTime, ts: p.timestamp, type: p.type };
     live.set(id, r);
     recs.push(r);
+    bytes += len(p.request.url) + len(p.request.headers) + len(r.postData);
     return;
   }
   if (!r) return;
-  if (method === 'Network.responseReceived') { r.response = p.response; r.type = p.type; }
+  if (method === 'Network.responseReceived') { r.response = p.response; r.type = p.type; bytes += len(p.response.headers); }
   else if (method === 'Network.loadingFailed') { r.endTs = p.timestamp; r.error = p.errorText; await fillPost(r); }
   else if (method === 'Network.loadingFinished') {
     r.endTs = p.timestamp;
     r.size = p.encodedDataLength;
-    try { const b = await cdp('Network.getResponseBody', { requestId: id }); r.body = b.body; r.base64 = b.base64Encoded; } catch {}
+    try { const b = await cdp('Network.getResponseBody', { requestId: id }); r.body = b.body; r.base64 = b.base64Encoded; bytes += len(b.body); } catch {}
     await fillPost(r);
   }
 });
@@ -51,7 +57,7 @@ const badge = () => chrome.action.setBadgeText({ text: { recording: 'REC', pause
 const build = () => JSON.stringify({
   log: {
     version: '1.2',
-    creator: { name: 'HAR Recorder', version: '1.0' },
+    creator: { name: 'Observer', version: '1.0' },
     pages: [],
     entries: recs.map(r => toEntry({ ...r, reqExtra: reqX[r.id]?.[r.hop], resExtra: resX[r.id]?.[r.hop] })),
     ...meta,
@@ -62,7 +68,7 @@ const handlers = {
   status() {},
   async start(msg) {
     if (status === 'recording' || status === 'paused') await chrome.debugger.detach({ tabId }).catch(() => {});
-    recs = []; live = new Map(); reqX = {}; resX = {}; meta = {}; lastTab = null;
+    recs = []; live = new Map(); reqX = {}; resX = {}; meta = {}; bytes = 0; skipped = 0; lastTab = null;
     tabId = msg.tabId;
     startedAt = Date.now();
     await chrome.debugger.attach({ tabId }, '1.3');
@@ -72,7 +78,7 @@ const handlers = {
   },
   async reset() {
     if (status === 'recording' || status === 'paused') await chrome.debugger.detach({ tabId }).catch(() => {});
-    recs = []; live = new Map(); reqX = {}; resX = {}; meta = {}; lastTab = null; startedAt = null; tabId = null;
+    recs = []; live = new Map(); reqX = {}; resX = {}; meta = {}; bytes = 0; skipped = 0; lastTab = null; startedAt = null; tabId = null;
     status = 'idle';
   },
   pause() { if (status === 'recording') status = 'paused'; },
@@ -98,7 +104,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
       // getTargets gives the tab's live url/title without needing the "tabs" permission
       const t = tabId != null && (await chrome.debugger.getTargets()).find(t => t.tabId === tabId);
       if (t) lastTab = { title: t.title, url: t.url };
-      send({ ...res, status, count: recs.length, tab: lastTab, startedAt });
+      send({ ...res, status, count: recs.length, bytes, skipped, tab: lastTab, startedAt });
     });
   return true;
 });
