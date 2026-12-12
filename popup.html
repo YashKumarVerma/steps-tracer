@@ -52,16 +52,16 @@
 </style>
 </head>
 <body>
-  <header><h1>Observer</h1><span id="pill" class="pill idle">Idle</span></header>
+  <header><h1>Observer</h1><span id="pill" class="pill idle">Ready</span></header>
   <section id="capture"></section>
   <section id="save" hidden>
-    <h2>File name</h2>
+    <h2>Save as</h2>
     <div class="file"><input id="name" type="text" aria-label="File name" spellcheck="false" autocomplete="off"></div>
   </section>
   <footer>
-    <span id="updated"></span>
+    <span></span>
     <div class="actions">
-      <button id="reset" class="ghost danger" hidden title="Stop and discard everything captured">Reset</button>
+      <button id="reset" class="ghost danger" hidden title="Throw away this recording">Discard</button>
       <button id="toggle" class="ghost" hidden>Pause</button>
       <button id="start">Start</button>
       <button id="finish" hidden>Finish</button>

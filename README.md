@@ -1,4 +1,4 @@
-# steps-tracer
+# Observer
 
 Chrome extension that records a tab's network traffic to a `.har` file, **including the secrets DevTools' "Export HAR (sanitized)" strips**: `Cookie` / `Set-Cookie` headers, `Authorization` headers, request and response bodies, plus a dump of all browser cookies and the page's localStorage / sessionStorage.
 
